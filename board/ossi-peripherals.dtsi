@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Linux of_i2c_register_devices() enumerates the i2c-bus subnode if
+ * present. LK can still add its legacy children directly to the controller.
+ * Preserve the generated controller settings and instantiate each device
+ * only once. The MT6360 MFD owns the extra PMIC and LDO addresses.
+ */
+&i2c2 {
+	/delete-node/ camera_main@36;
+	/delete-node/ camera_main_eeprom@50;
+	/delete-node/ camera_main_af@72;
+	/delete-node/ camera_sub_two@3d;
+	/delete-node/ camera_sub_two_eeprom@52;
+	i2c-bus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		camera_main@36 { compatible = "mediatek,camera_main"; reg = <0x36>; };
+		camera_main_af@72 { compatible = "mediatek,CAMERA_MAIN_AF"; reg = <0x72>; };
+		camera_sub_two@3d { compatible = "mediatek,camera_sub_two"; reg = <0x3d>; };
+		camera_eeprom0@50 { compatible = "mediatek,camera_eeprom"; reg = <0x50>; };
+		camera_eeprom3@52 { compatible = "mediatek,camera_eeprom"; reg = <0x52>; };
+	};
+};
+
+&i2c4 {
+	/delete-node/ camera_main_two@1a;
+	/delete-node/ camera_main_two_eeprom@51;
+	/delete-node/ camera_sub@10;
+	/delete-node/ camera_sub_eeprom@54;
+	/delete-node/ camera_main_three@37;
+	i2c-bus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		camera_main_two@1a { compatible = "mediatek,camera_main_two"; reg = <0x1a>; };
+		camera_sub@10 { compatible = "mediatek,camera_sub"; reg = <0x10>; };
+		camera_main_three@37 { compatible = "mediatek,camera_main_three"; reg = <0x37>; };
+		camera_eeprom1@54 { compatible = "mediatek,camera_eeprom"; reg = <0x54>; };
+		camera_eeprom2@51 { compatible = "mediatek,camera_eeprom"; reg = <0x51>; };
+	};
+};
+
+&i2c8 {
+	/delete-node/ nfc@28;
+	/delete-node/ fan53870@35;
+	i2c-bus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		/* SN100T, same pins as the 21061 nfc_nxp@28 overlay. */
+		nfc@28 {
+			compatible = "nxp,sn-nci";
+			reg = <0x28>;
+			nxp,sn-irq = <&pio 7 0>;
+			nxp,sn-ven-rstn = <&pio 16 0>;
+			nxp,sn-dwl-req = <&pio 6 0>;
+			nxp,sn-clkreq = <&pio 17 0>;
+		};
+		fan53870@35 {
+			compatible = "fan53870";
+			reg = <0x35>;
+			ldo1_min_vol = <800000>;
+			ldo1_max_vol = <1504000>;
+			ldo1_step_vol = <8000>;
+		};
+		wl2868c@2f {
+			compatible = "wl2868c-i2c";
+			reg = <0x2f>;
+		};
+	};
+};
+
+/* Match the LK p61 child name to avoid creating a second SPI device. */
+&spi5 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	p61@5 {
+		compatible = "nxp,p61";
+		spi-max-frequency = <19200000>;
+		reg = <0>;
+		nxp,nfcc = "8-0028";
+	};
+};
+
+&i2c9 {
+	ossi_amp_l: tfa98xx@34 {
+		compatible = "nxp,tfa98xx";
+		reg = <0x34>;
+		#sound-dai-cells = <0>;
+		reset-gpio = <&pio 193 0>;
+	};
+	ossi_amp_r: tfa98xx@35 {
+		compatible = "nxp,tfa98xx";
+		reg = <0x35>;
+		#sound-dai-cells = <0>;
+		reset-gpio = <&pio 148 0>;
+	};
+};
+
+&sound {
+	mediatek,spk-i2s = <3 0>;
+	mediatek,speaker-codec {
+		sound-dai = <&ossi_amp_l>, <&ossi_amp_r>;
+	};
+};
+
+/* The GIC on this 6.6 tree expects a fourth affinity cell. Preserve
+ * the original SPI numbers and trigger flags. SIM detection is EINT0. */
+&{/soc/masp@1000a000} { interrupts = <GIC_SPI 230 IRQ_TYPE_LEVEL_HIGH 0>; };
+&spmi_bus { interrupts = <GIC_SPI 221 IRQ_TYPE_LEVEL_HIGH 0>; };
+&{/soc/dip_b0@15821000} { interrupts = <GIC_SPI 351 IRQ_TYPE_LEVEL_HIGH 0>; };
+&{/device_mpu_low@1021a000} { interrupts = <GIC_SPI 188 IRQ_TYPE_LEVEL_HIGH 0>; };
+&{/device_mpu_sub@1021b000} { interrupts = <GIC_SPI 250 IRQ_TYPE_LEVEL_HIGH 0>; };
+&{/device_mpu_acp@1030d000} { interrupts = <GIC_SPI 200 IRQ_TYPE_LEVEL_HIGH 0>; };
+&md1_sim1_hot_plug_eint { interrupt-parent = <&pio>; };

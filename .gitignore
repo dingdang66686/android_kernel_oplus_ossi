@@ -1,3 +1,7 @@
 __pycache__/
 # Local board profile derived from private input
 ossi-color.h
+# Intermediate and assembled device trees
+/board/*.dts
+/board/*.dtb
+/board/*.dtbo

@@ -12,6 +12,12 @@ below identify source material for maintenance.
 | Clocks, GPU OPPs, DRAM frequency tables, touch panel events and gralloc ABI | [MT6893 Linux 6.6 device modules](https://github.com/hzyry2046/android_kernel_modules_oplus_mt6893/tree/0e411d1852789e4f1c4f3b3f3e2d90410cfead18) |
 | Display calibration | Private PEYM00 vendor input, provided locally through android_device_oplus_ossi |
 
+The [board recipe](board/README.md) uses the 6.6 SoC description,
+4.19 project 21061 settings and three ACK binding headers at these same
+revisions. The local board fragments and the 7.3 overlay record the
+PEYM00 port changes. The recipe generates the full tree and parameter
+tables in a temporary directory.
+
 The SPM headers correspond to
 `drivers/misc/mediatek/lpm/modules/include/mt6885` in the 4.19 tree.
 The 166 resistance values in `mt6359p-ossi-ntc.h` come from

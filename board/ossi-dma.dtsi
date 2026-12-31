@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-2.0
+/* Preserve the vendor DMA windows. Six cells encode child address,
+ * parent address and size, all 64-bit. These nodes have no child regs. */
+#define OSSI_DMA64 { #address-cells = <2>; #size-cells = <2>; };
+&{/soc/ccu1@1a181000} OSSI_DMA64
+&{/soc/imgsys_config@15020000} OSSI_DMA64
+&{/soc/msf@15010000} OSSI_DMA64
+&{/soc/wpe_a@15011000} OSSI_DMA64
+&{/soc/wpe_b@15811000} OSSI_DMA64
+&{/soc/imgsys2_config@15820000} OSSI_DMA64
+&{/soc/vcu@16000000} OSSI_DMA64
+&{/soc/vcu-iommu-venc} OSSI_DMA64
+&{/soc/vdec@16000000} OSSI_DMA64
+&{/soc/venc@17000000} OSSI_DMA64
+&{/soc/jpgenc@17030000} OSSI_DMA64
+&{/soc/jpgdec0@17040000} OSSI_DMA64
+&{/soc/jpgdec1@17840000} OSSI_DMA64
+&{/soc/apu_iommu_data} OSSI_DMA64
+&{/soc/apusys_reviser@19021000} OSSI_DMA64
+&{/soc/vpu_core0@19030000} OSSI_DMA64
+&{/soc/vpu_core1@19031000} OSSI_DMA64
+&{/soc/vpu_core2@19032000} OSSI_DMA64
+&{/soc/mtk_apu_mem_code} OSSI_DMA64
+&{/soc/mtk_apu_mem_data} OSSI_DMA64
+&{/soc/cam_mem} OSSI_DMA64
+&{/soc/camisp_legacy@1a000000} OSSI_DMA64
+&{/soc/cam1_legacy@1a030000} OSSI_DMA64
+&{/soc/cam2_legacy@1a050000} OSSI_DMA64
+&{/soc/cam3_legacy@1a070000} OSSI_DMA64
+&{/soc/camsv0_legacy@1a090000} OSSI_DMA64
+&{/soc/camsv1_legacy@1a091000} OSSI_DMA64
+&{/soc/camsv2_legacy@1a092000} OSSI_DMA64
+&{/soc/camsv3_legacy@1a093000} OSSI_DMA64
+&{/soc/camsv4_legacy@1a094000} OSSI_DMA64
+&{/soc/camsv5_legacy@1a095000} OSSI_DMA64
+&{/soc/camsv6_legacy@1a096000} OSSI_DMA64
+&{/soc/aie@1b001000} OSSI_DMA64
+&{/soc/rsc@1b003000} OSSI_DMA64
+&{/soc/dvs@1b100000} OSSI_DMA64
+&{/soc/dvp@1b100800} OSSI_DMA64
+&{/soc/mdpsys_config@1f000000} OSSI_DMA64
+&{/soc/dispsys_config@14116000} OSSI_DMA64
+&{/soc/disp-ovl0@14000000} OSSI_DMA64
+&{/soc/disp-ovl0-2l@14001000} OSSI_DMA64
+&{/soc/disp-ovl2-2l@14002000} OSSI_DMA64
+&{/soc/disp-rdma0@14003000} OSSI_DMA64
+&{/soc/disp-rdma4@14005000} OSSI_DMA64
+&{/soc/disp-wdma0@14006000} OSSI_DMA64
+&{/soc/disp-postmask0@1400d000} OSSI_DMA64
+&{/soc/disp-ovl1@14100000} OSSI_DMA64
+&{/soc/disp-ovl1-2l@14101000} OSSI_DMA64
+&{/soc/disp-ovl3-2l@14102000} OSSI_DMA64
+&{/soc/disp-rdma5@14105000} OSSI_DMA64
+&{/soc/disp-wdma1@14106000} OSSI_DMA64
+&{/soc/disp-postmask1@1410d000} OSSI_DMA64
+#undef OSSI_DMA64

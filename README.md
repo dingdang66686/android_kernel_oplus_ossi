@@ -2,8 +2,8 @@
 
 Start with [the unofficial LineageOS 24.0 build instructions](https://github.com/dingdang66686/android_manifest_ossi)
 for workspace setup, pinned drivers, vendor inputs and the Android build.
-This repository carries only the source changes needed to assemble the
-PEYM00 Android common kernel.
+This repository supplies the PEYM00 Android common kernel changes and
+the recipe to build the Android boot device tree from source.
 
 ## Source provenance
 
@@ -62,6 +62,20 @@ The restore compares the patched
 files to the Git blob identifiers in the patch and checks every board
 addition byte for byte. A failed restore can be retried. Existing common
 and ACK_REVISION paths are preserved.
+
+## Build the boot device tree
+
+Once ACK and the two pinned MediaTek trees are available, install
+`device-tree-compiler` 1.7.2 and GNU cpp. The [board instructions](board/)
+describe the required checkouts and the assembly process.
+
+```bash
+python3 board/assemble.py "$WORK" --dtb "$WORK/board.dtb"
+```
+
+Use the resulting Android DT table as `BOOT/dtb` for the device input
+recipe. This step also checks the exact source text used by the device
+build. It needs no phone, extracted boot image or private vendor files.
 
 ## Prepare display data
 

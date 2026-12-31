@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: GPL-2.0
+/* 4.19 mt6893/src/mtk_lvts_tc.c uses offset 0 for AP and 0x26d000
+ * for MCU. The 6.6 driver indexes two resources, in IRQ order. Each
+ * domain includes THERMINTST at offset 0xf04. Keep both eFuse banks. */
+ossi_lvts: &{/lvts@1100b000} {
+	reg = <0 0x1100b000 0 0x1000>, <0 0x11278000 0 0x1000>;
+	#thermal-sensor-cells = <1>;
+};
+
+/* 0 reads the maximum. IDs 1..17 are required by lvts_register_thermal_zones.
+ * Use the MT6893 driver's own critical value, no custom HW trip writes. */
+#define OSSI_LVTS_ZONE(zone, id, interval_ms) \
+	zone { \
+		polling-delay = <interval_ms>; \
+		polling-delay-passive = <0>; \
+		thermal-sensors = <&ossi_lvts id>; \
+		trips { critical { temperature = <113500>; hysteresis = <0>; type = "critical"; }; }; \
+	};
+/ {
+	thermal-zones {
+		OSSI_LVTS_ZONE(lvts-max, 0, 1000)
+		OSSI_LVTS_ZONE(lvts-ts1-0, 1, 0)
+		OSSI_LVTS_ZONE(lvts-ts1-1, 2, 0)
+		OSSI_LVTS_ZONE(lvts-ts2-0, 3, 0)
+		OSSI_LVTS_ZONE(lvts-ts2-1, 4, 0)
+		OSSI_LVTS_ZONE(lvts-ts3-0, 5, 0)
+		OSSI_LVTS_ZONE(lvts-ts3-1, 6, 0)
+		OSSI_LVTS_ZONE(lvts-ts3-2, 7, 0)
+		OSSI_LVTS_ZONE(lvts-ts3-3, 8, 0)
+		OSSI_LVTS_ZONE(lvts-ts4-0, 9, 0)
+		OSSI_LVTS_ZONE(lvts-ts4-1, 10, 0)
+		OSSI_LVTS_ZONE(lvts-ts5-0, 11, 0)
+		OSSI_LVTS_ZONE(lvts-ts5-1, 12, 0)
+		OSSI_LVTS_ZONE(lvts-ts6-0, 13, 0)
+		OSSI_LVTS_ZONE(lvts-ts6-1, 14, 0)
+		OSSI_LVTS_ZONE(lvts-ts7-0, 15, 0)
+		OSSI_LVTS_ZONE(lvts-ts7-1, 16, 0)
+		OSSI_LVTS_ZONE(lvts-ts7-2, 17, 0)
+	};
+};
+#undef OSSI_LVTS_ZONE

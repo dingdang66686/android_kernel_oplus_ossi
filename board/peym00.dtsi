@@ -1,0 +1,296 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* PEYM00 board nodes and bootloader overlay anchors. */
+/ {
+	model = "MT6893";
+	compatible = "mediatek,MT6893", "mediatek,mt6893", "oplus,ossi", "oplus,21061";
+
+	/* chosen & video framebuffer ATAGs matching bootloader expectations */
+	chosen {
+		atag,videolfb-fb_base_l = <0x7e020000>;
+		atag,videolfb-fb_base_h = <0x0>;
+		atag,videolfb-islcmfound = <1>;
+		atag,videolfb-islcm_inited = <0>;
+		atag,videolfb-fps = <6000>;
+		atag,videolfb-vramSize = <0x1be0000>;
+		atag,videolfb-lcmname = "oplus_samsung_ams643ye04_1080p_dsi_cmd";
+	};
+
+	/* Ossi board-level peripheral anchors (targeted by cust.dtsi & drivers) */
+	disp_leds: disp_leds {
+		compatible = "mediatek,disp-leds";
+		backlight {
+			label = "lcd-backlight";
+			max-brightness = <0xfff>;
+			led-bits = <0xc>;
+			default-state = "on";
+		};
+	};
+
+	regulator_vibrator: regulator_vibrator {
+		compatible = "regulator-vibrator";
+		min-volt = <0x231860>;
+		max-volt = <0x30d400>;
+		min-limit = <0x0f>;
+		max-limit = <0x3a98>;
+	};
+
+	irq_nfc: irq_nfc {
+		compatible = "mediatek,irq_nfc-eint";
+	};
+
+	odm: odm {
+		compatible = "simple-bus";
+
+		led0: led@0 {
+			compatible = "mediatek,red";
+			led_mode = <0>;
+			data = <1>;
+			pwm_config = <0 0 0 0 0>;
+		};
+		led1: led@1 {
+			compatible = "mediatek,green";
+			led_mode = <0>;
+			data = <1>;
+			pwm_config = <0 0 0 0 0>;
+		};
+		led2: led@2 {
+			compatible = "mediatek,blue";
+			led_mode = <0>;
+			data = <1>;
+			pwm_config = <0 0 0 0 0>;
+		};
+	};
+
+	swtp: swtp {
+	};
+
+	oplus_fp_common: oplus_fp_common {
+	};
+
+	audio_extend: audio_extend {
+		compatible = "oplus,asoc-audio";
+	};
+
+	bat_gm30: battery {
+		compatible = "mediatek,bat_gm30";
+	};
+
+	/* Board stubs targeted by cust.dtsi */
+	pmic_clock_buffer_ctrl: pmic_clock_buffer_ctrl {
+		compatible = "mediatek,pmic_clock_buffer";
+		mediatek,clkbuf-quantity = <7>;
+		mediatek,clkbuf-config = <2 1 1 2 0 0 1>;
+		mediatek,clkbuf-output-impedance = <6 6 4 6 0 0 4>;
+		mediatek,clkbuf-controls-for-desense = <0 4 0 4 0 0 0>;
+	};
+
+	mrdump_ext_rst: mrdump_ext_rst {
+		compatible = "mediatek, mrdump_ext_rst-eint";
+		mode = "IRQ";
+		status = "okay";
+	};
+
+	touch: touch {
+		compatible = "mediatek,touch";
+	};
+
+	smart_pa: smart_pa {
+		compatible = "mediatek,smart_pa-eint";
+		status = "okay";
+	};
+};
+
+/* Volume up is the MT6359P HOMEKEY on 21061. Use the GKI GPIO
+ * driver for volume down instead of registering a second volume up.
+ * Keep the stock keypad labels for the LK overlay. */
+/ {
+	gpio-keys {
+		compatible = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&volume_down_gpio_eint>;
+		key-volume-down {
+			label = "Volume Down";
+			linux,code = <114>;
+			gpios = <&pio 155 1>;
+			debounce-interval = <32>;
+			wakeup-source;
+		};
+	};
+};
+
+&keypad {
+	keypad,volume-up = <&pio 40 0x00>;
+	keypad,volume-down = <&pio 155 0x00>;
+	pinctrl-names = "volume_up_as_int", "volume_down_as_int";
+	pinctrl-0 = <&volume_up_gpio_eint>;
+	pinctrl-1 = <&volume_down_gpio_eint>;
+};
+
+&pio {
+	volume_up_gpio_eint: volume_up@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO40__FUNC_GPIO40>;
+			slew-rate = <0>;
+			input-enable;
+		};
+	};
+
+	volume_down_gpio_eint: volume_down@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO155__FUNC_GPIO155>;
+			slew-rate = <0>;
+			input-enable;
+		};
+	};
+};
+
+/* Display DSI0 and Samsung AMS643YE04 AMOLED Panel */
+&dsi0 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	panel4@0 {
+		compatible = "oplus_samsung_ams643ye04_1080p_dsi_cmd";
+		reg = <0>;
+		pm-enable-gpios = <&pio 41 0>;
+		reset-gpios = <&pio 42 0>;
+		bias-gpios = <&pio 29 0>;
+		ldo3-supply = <&mt_pmic_vmc_ldo_reg>;
+		VMC-supply = <&mt_pmic_vmc_ldo_reg>;
+		pinctrl-names = "default";
+		port {
+			panel_in4: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+
+	ports {
+		port {
+			dsi_out: endpoint {
+				remote-endpoint = <&panel_in4>;
+			};
+		};
+	};
+};
+
+/* Board GPIO, ADC and I2C configuration from the 4.19 checkout. */
+#include "cust.dtsi"
+
+/* K9 Pro uses UFS storage, has no eMMC/SD-card slots */
+&mmc0 {
+	status = "disabled";
+};
+
+&mmc1 {
+	status = "disabled";
+};
+
+&ufshci {
+	/delete-property/ bootmode;
+};
+
+&mobicore {
+	trustonic,real-drv = <1>;
+};
+
+/* cust.dtsi also sets keypad status. Leave its legacy labels for LK. */
+&keypad {
+	/* LK writes status = "okay". Keep the target, but leave no second
+	 * input driver to compete with GPIO155 and the PMIC keys. */
+	/delete-property/ compatible;
+	status = "disabled";
+};
+
+/* MT6359P two-key long press, delay selector 0 = 8 s. */
+&mt6359keys {
+	mediatek,long-press-mode = <2>;
+	power-off-time-sec = <0>;
+};
+
+&watchdog {
+	oplus,ossi-boot-watchdog;
+	timeout-sec = <60>;
+};
+
+&pmic {
+	/* Two cells per interrupt on this 6.6 pin controller. */
+	interrupts = <222 IRQ_TYPE_LEVEL_HIGH>;
+};
+
+&ssusb { role-switch-default-mode = "peripheral"; };
+&mt_pmic_vfp_ldo_reg { regulator-name = "VFP"; };
+&mt_pmic_vtp_ldo_reg { regulator-name = "VTP"; };
+&mt_pmic_vmc_ldo_reg { regulator-name = "VMC"; };
+&mt_pmic_vmch_ldo_reg { regulator-name = "VMCH"; };
+
+#include "ossi-peripherals.dtsi"
+#include "ossi-thermal.dtsi"
+#include "ossi-dma.dtsi"
+&i2c2 {
+	ch-offset-i2c = <0x100>;
+	ch-offset-scp = <0x200>;
+	ch-offset-ccu = <0x200>;
+};
+&i2c4 {
+	ch-offset-i2c = <0x100>;
+	ch-offset-scp = <0x200>;
+	ch-offset-ccu = <0x200>;
+};
+&i2c8 {
+	ch-offset-i2c = <0x100>;
+	ch-offset-scp = <0x200>;
+	ch-offset-ccu = <0x200>;
+};
+&i2c9 {
+	ch-offset-i2c = <0x100>;
+	ch-offset-scp = <0x200>;
+	ch-offset-ccu = <0x200>;
+};
+
+/* Conservative input defaults until the charger driver takes over. */
+&charger {
+	enable_sw_jeita;
+	enable_sw_safety_timer;
+	ac_charger_current = <500000>;
+	ac_charger_input_current = <500000>;
+	charging_host_charger_current = <500000>;
+};
+
+&battery_manager {
+	io-channels = <&mt6360_adc 3>;
+	io-channel-names = "vsys";
+};
+
+&mt6360_chg {
+	ichg = <500000>;
+	aicr = <500000>;
+};
+
+#include "ossi-gauge.dtsi"
+
+/* Stock overlay calls this tp_type. The v2 parser counts panel_type. */
+&i2c0 {
+	Focaltech@38 {
+		panel_type = <8>; /* TP_SAMSUNG */
+	};
+};
+
+/* PEYM00 uses AP AUXADC3 for the 100k sub-board NTC. Keep the PMIC
+ * channels, including BAT_TEMP, separate for the gauge hardware. */
+&mtk_gauge {
+	io-channels = <&pmic_auxadc AUXADC_BAT_TEMP>, <&pmic_auxadc AUXADC_BATADC>,
+		      <&pmic_auxadc AUXADC_VBIF>, <&pmic_auxadc AUXADC_IMP>,
+		      <&pmic_auxadc AUXADC_IMIX_R>, <&auxadc 3>;
+	io-channel-names = "pmic_battery_temp", "pmic_battery_voltage",
+			   "pmic_bif_voltage", "pmic_ptim_voltage", "pmic_ptim_r",
+			   "subboard-ntc";
+};
+
+/* Keep the 42 display helper slots aligned with the bootloader overlay. */
+#include "display.dtsi"
+
+&dispsys_config {
+	oplus,legacy-hwc-hrt-v1;
+};
